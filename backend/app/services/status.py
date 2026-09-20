@@ -18,7 +18,7 @@ from app.core.enums import (
 from app.core.config import settings
 from app.db.models.report import Report, ReportStatusHistory, ReportVerification
 from app.db.models.user import User
-from app.services import emails, notifications
+from app.services import dedup, emails, notifications
 
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     ReportStatus.REPORTED.value: {
@@ -113,6 +113,16 @@ async def change_status(
     db.add(report)
 
     await _side_effect_notifications(db, report, new_status, old_status)
+
+    if new_status in (
+        ReportStatus.RESOLVED.value,
+        ReportStatus.REJECTED.value,
+        ReportStatus.CANCELLED.value,
+    ):
+        await _mirror_terminal_to_group(
+            db, report, new_status, user=user,
+            note=note, resolution_note=resolution_note,
+        )
 
     return report
 
@@ -209,3 +219,87 @@ async def _side_effect_notifications(db, report: Report, new_status: str, old_st
                             f"{settings.FRONTEND_ORIGIN}/citizen/reports/{report.id}"
                         ),
                     )
+
+
+async def _mirror_terminal_to_group(
+    db,
+    report: Report,
+    new_status: str,
+    *,
+    user,
+    note: str | None = None,
+    resolution_note: str | None = None,
+) -> None:
+    """Apply a terminal status (resolved / rejected / cancelled) to every other
+    report grouped with the given one, notifying each affected citizen."""
+    lead, siblings = await dedup.incident_group(db, report)
+    group_members = ([lead] + siblings) if lead.id != report.id else siblings
+    if not group_members:
+        return
+
+    now = datetime.now(timezone.utc)
+    messages = {
+        ReportStatus.RESOLVED.value: (
+            "Issue resolved",
+            "The reported issue has been resolved by the assigned team. Please verify the fix.",
+        ),
+        ReportStatus.REJECTED.value: (
+            "Report rejected",
+            "The municipality rejected this report. Contact support for details.",
+        ),
+        ReportStatus.CANCELLED.value: (
+            "Report cancelled",
+            "This report was closed along with a duplicate.",
+        ),
+    }
+    title, body = messages.get(new_status, ("Status update", "Your report status changed."))
+
+    for sibling in group_members:
+        if sibling.status == new_status:
+            continue
+        previous = sibling.status
+        sibling.status = new_status
+        sibling.updated_at = now
+        if new_status == ReportStatus.RESOLVED.value:
+            sibling.resolved_at = now
+            if resolution_note:
+                sibling.resolution_note = resolution_note
+            sibling.resolved_by = user.id
+        elif new_status in (
+            ReportStatus.REASSIGNMENT_REQUESTED.value,
+            ReportStatus.CANCELLED.value,
+        ):
+            sibling.assigned_team_id = None
+        db.add(ReportStatusHistory(
+            report_id=sibling.id,
+            old_status=previous,
+            new_status=new_status,
+            changed_by=user.id,
+            note=note or f"Grouped duplicate — closed with report #{report.id}.",
+            created_at=now,
+        ))
+        db.add(sibling)
+        await notifications.notify(
+            db,
+            user_id=sibling.reported_by,
+            type=NotificationType.RESOLUTION.value
+            if new_status == ReportStatus.RESOLVED.value
+            else NotificationType.STATUS_CHANGE.value,
+            title=title,
+            body=body,
+            link=f"/citizen/reports/{sibling.id}",
+            report_id=sibling.id,
+        )
+        if new_status == ReportStatus.RESOLVED.value:
+            reporter = await db.get(User, sibling.reported_by)
+            if reporter is not None:
+                await emails.send_email(
+                    reporter.email,
+                    f"Your reported issue #{sibling.id} has been resolved",
+                    (
+                        f"Good news — the issue you reported (#{sibling.id}) has been "
+                        "resolved by the assigned team.\n\n"
+                        f"Please verify the fix in the app: "
+                        f"{settings.FRONTEND_ORIGIN}/citizen/reports/{sibling.id}"
+                    ),
+                )

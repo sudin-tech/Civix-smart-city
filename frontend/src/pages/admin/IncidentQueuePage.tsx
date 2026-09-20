@@ -137,6 +137,11 @@ export function IncidentQueuePage() {
                       {CATEGORY_LABEL[r.category] ?? r.category}
                     </span>
                     <p className="mt-0.5 line-clamp-1 max-w-md text-xs text-slate-500">{r.description}</p>
+                    {r.duplicates_count > 0 && (
+                      <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+                        +{r.duplicates_count} same incident
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <PriorityBadge level={r.priority_level} score={r.priority_score} />

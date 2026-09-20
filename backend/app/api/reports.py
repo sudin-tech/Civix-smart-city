@@ -28,7 +28,7 @@ from app.schemas.report import (
     StatusChangeRequest,
     VerifyRequest,
 )
-from app.services import emails, notifications
+from app.services import dedup, emails, notifications
 from app.services.categories import CATEGORY_MAP, CATEGORIES, subcategory_from_answers
 from app.services.geolocation import haversine_km, nearest_ward
 from app.services.priority import calculate_priority
@@ -133,6 +133,19 @@ async def create_report(
     db.add(report)
     await db.flush()
 
+    # Link this report to an existing open lead for the same incident, if any.
+    # Duplicates keep their own rows so every reporter's thread stays intact.
+    lead = await dedup.find_duplicate_lead(
+        db,
+        category=payload.category,
+        latitude=payload.latitude,
+        longitude=payload.longitude,
+        created_at=created_at,
+        exclude_id=report.id,
+    )
+    if lead is not None:
+        report.duplicate_of_id = lead.id
+
     db.add(
         ReportStatusHistory(
             report_id=report.id,
@@ -173,7 +186,10 @@ async def list_reports(
     if user.municipality_id:
         filters.append(Report.municipality_id == user.municipality_id)
 
-    if user.role == UserRole.CITIZEN.value:
+    if user.role == UserRole.ADMIN.value:
+        # The moderation queue shows each duplicate group as one incident (the lead).
+        filters.append(Report.duplicate_of_id.is_(None))
+    elif user.role == UserRole.CITIZEN.value:
         if scope == "all" or mine is True:
             filters.append(Report.reported_by == user.id)
         elif scope == "nearby":
@@ -230,6 +246,15 @@ async def list_reports(
     rows = (await db.execute(stmt)).scalars().all()
 
     items = []
+    lead_ids = {row.duplicate_of_id or row.id for row in rows}
+    dup_counts: dict[int, int] = {}
+    if lead_ids:
+        counts = (await db.execute(
+            select(Report.duplicate_of_id, func.count(Report.id))
+            .where(Report.duplicate_of_id.in_(list(lead_ids)))
+            .group_by(Report.duplicate_of_id)
+        )).all()
+        dup_counts = {int(lead_id): int(n) for lead_id, n in counts}
     for report in rows:
         summary = report_summary(report)
         if scope == "nearby" and latitude is not None and longitude is not None and \
@@ -238,6 +263,7 @@ async def list_reports(
             if radius_km and dist > radius_km:
                 continue
             summary["distance_km"] = round(dist, 2)
+        summary["duplicates_count"] = dup_counts.get(report.duplicate_of_id or report.id, 0)
         summary["is_seed"] = report.is_seed
         items.append(summary)
 
@@ -412,6 +438,53 @@ async def assign_team(
                 f"Track its progress: {settings.FRONTEND_ORIGIN}/citizen/reports/{report.id}"
             ),
         )
+
+    # Mirror the assignment across the duplicate group so the whole incident is
+    # worked by one team and every reporter is kept in the loop.
+    lead, siblings = await dedup.incident_group(db, report)
+    group_members = ([lead] + siblings) if lead.id != report.id else siblings
+    for sibling in group_members:
+        if sibling.status not in (
+            ReportStatus.REPORTED.value, ReportStatus.ASSIGNED.value, ReportStatus.REJECTED.value,
+        ):
+            continue
+        if sibling.assigned_team_id == team.id and sibling.status == ReportStatus.ASSIGNED.value:
+            continue
+        sibling.assigned_team_id = team.id
+        sibling.updated_at = datetime.now(timezone.utc)
+        if sibling.status != ReportStatus.ASSIGNED.value:
+            previous = sibling.status
+            sibling.status = ReportStatus.ASSIGNED.value
+            db.add(
+                ReportStatusHistory(
+                    report_id=sibling.id,
+                    old_status=previous,
+                    new_status=ReportStatus.ASSIGNED.value,
+                    changed_by=admin.id,
+                    note=f"Grouped duplicate — assigned with report #{report.id}.",
+                    created_at=datetime.now(timezone.utc),
+                )
+            )
+        await notifications.notify(
+            db, user_id=sibling.reported_by, type=NotificationType.ASSIGNMENT.value,
+            title="Team assigned to your report",
+            body=(
+                f"Your report #{sibling.id} was reviewed, and {team.name} "
+                "has been assigned to fix the issue."
+            ),
+            link=f"/citizen/reports/{sibling.id}", report_id=sibling.id,
+        )
+        sibling_reporter = await db.get(User, sibling.reported_by)
+        if sibling_reporter is not None:
+            await emails.send_email(
+                sibling_reporter.email,
+                f"Team assigned to your report #{sibling.id}",
+                (
+                    f"Your report #{sibling.id} was reviewed, and {team.name} has been "
+                    "assigned to fix the issue.\n\n"
+                    f"Track its progress: {settings.FRONTEND_ORIGIN}/citizen/reports/{sibling.id}"
+                ),
+            )
 
     await db.commit()
     updated = await load_report(db, report.id)

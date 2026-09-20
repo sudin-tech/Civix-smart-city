@@ -102,12 +102,39 @@ def report_summary(report: Report, *, team_name: str | None = None, reporter_nam
         "assigned_team_id": report.assigned_team_id,
         "assigned_team_name": team_name,
         "resolution_note": report.resolution_note,
+        "duplicate_of_id": report.duplicate_of_id,
+        "duplicates_count": 0,
         "is_seed": report.is_seed,
     }
 
 
 async def report_detail(db: AsyncSession, report: Report, *, viewer_role: str) -> dict:
     data = report_summary(report)
+
+    data["duplicates_count"] = 0
+    group_lead_id = report.duplicate_of_id or report.id
+    if report.duplicate_of_id is None:
+        children_rows = (
+            (await db.execute(
+                select(Report).options(*report_load_options())
+                .where(Report.duplicate_of_id == report.id)
+                .order_by(Report.created_at)
+            ))
+            .scalars()
+            .all()
+        )
+        data["duplicates_count"] = len(children_rows)
+        if viewer_role == UserRole.ADMIN.value:
+            data["duplicates"] = [report_summary(child) for child in children_rows]
+    else:
+        group_size = (
+            await db.execute(
+                select(func.count(Report.id)).where(
+                    Report.duplicate_of_id == group_lead_id
+                )
+            )
+        ).scalar() or 0
+        data["duplicates_count"] = int(group_size)
 
     data["details"] = report.details or {}
     data["photos"] = [photo_as_dict(p) for p in report.photos]

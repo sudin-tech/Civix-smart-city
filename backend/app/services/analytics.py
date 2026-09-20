@@ -26,19 +26,22 @@ async def dashboard_metrics(db: AsyncSession, municipality_id: int | None = None
             stmt = stmt.where(f)
         return int((await db.execute(stmt)).scalar() or 0)
 
+    # KPIs treat a duplicate group as ONE incident (the lead report). Analytics
+    # and hotspots intentionally still count every raw report.
+    is_lead = Report.duplicate_of_id.is_(None)
     open_filter = Report.status.notin_(TERMINAL_STATUSES)
     m_id = Report.municipality_id == municipality_id if municipality_id else func.true()
 
-    total_reports = await count_where(m_id)
-    open_reports = await count_where(m_id, open_filter)
-    critical_open = await count_where(m_id, open_filter, Report.priority_level == "CRITICAL")
+    total_reports = await count_where(m_id, is_lead)
+    open_reports = await count_where(m_id, is_lead, open_filter)
+    critical_open = await count_where(m_id, is_lead, open_filter, Report.priority_level == "CRITICAL")
 
     now = datetime.now(timezone.utc)
     day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-    resolved_today = await count_where(m_id, Report.resolved_at >= day_start)
+    resolved_today = await count_where(m_id, is_lead, Report.resolved_at >= day_start)
 
-    resolved_eligible = await count_where(m_id, Report.status.in_(RESOLVED_STATUSES))
-    resolved_verified = await count_where(m_id, Report.status == ReportStatus.VERIFIED.value)
+    resolved_eligible = await count_where(m_id, is_lead, Report.status.in_(RESOLVED_STATUSES))
+    resolved_verified = await count_where(m_id, is_lead, Report.status == ReportStatus.VERIFIED.value)
 
     # Response / resolution times in seconds
     stats = (
@@ -46,7 +49,7 @@ async def dashboard_metrics(db: AsyncSession, municipality_id: int | None = None
             select(
                 func.avg(func.extract("epoch", Report.response_started_at - Report.created_at)),
                 func.avg(func.extract("epoch", Report.resolved_at - Report.created_at)),
-            ).where(m_id)
+            ).where(m_id, is_lead)
         )
     ).one()
     avg_response_s = round(float(stats[0]), 1) if stats[0] is not None else 0
@@ -58,6 +61,7 @@ async def dashboard_metrics(db: AsyncSession, municipality_id: int | None = None
                 func.count(Report.id),
             ).where(
                 m_id,
+                is_lead,
                 Report.status.in_(RESOLVED_STATUSES),
                 Report.sla_due_at.is_not(None),
                 Report.resolved_at <= Report.sla_due_at,
@@ -68,7 +72,7 @@ async def dashboard_metrics(db: AsyncSession, municipality_id: int | None = None
     sla_eligible = (
         await db.execute(
             select(func.count(Report.id)).where(
-                m_id, Report.status.in_(RESOLVED_STATUSES), Report.sla_due_at.is_not(None)
+                m_id, is_lead, Report.status.in_(RESOLVED_STATUSES), Report.sla_due_at.is_not(None)
             )
         )
     ).scalar()

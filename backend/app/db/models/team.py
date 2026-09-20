@@ -17,7 +17,7 @@ class Team(Base, TimestampMixin):
     municipality_id: Mapped[int] = mapped_column(ForeignKey("municipalities.id"), nullable=False)
     supported_categories: Mapped[list] = mapped_column(JSONB, default=list)
     wards: Mapped[list] = mapped_column(JSONB, default=list)
-    capacity: Mapped[int] = mapped_column(Integer, default=5)
+    capacity: Mapped[int] = mapped_column(Integer, default=10)
     status: Mapped[str] = mapped_column(String(20), default=TeamStatus.ACTIVE.value)
     is_seed: Mapped[bool] = mapped_column(Boolean, default=False)
 

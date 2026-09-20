@@ -36,6 +36,7 @@ class Report(Base, TimestampMixin):
         Index("ix_reports_assigned_team", "assigned_team_id"),
         Index("ix_reports_municipality", "municipality_id"),
         Index("ix_reports_ward", "ward"),
+        Index("ix_reports_duplicate_of", "duplicate_of_id"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -64,6 +65,12 @@ class Report(Base, TimestampMixin):
     reported_by: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     assigned_team_id: Mapped[int | None] = mapped_column(ForeignKey("teams.id"), nullable=True)
 
+    # Duplicate incident grouping: NULL = lead report; set = member of a group
+    # whose lead is referenced here.
+    duplicate_of_id: Mapped[int | None] = mapped_column(
+        ForeignKey("reports.id", ondelete="SET NULL"), nullable=True
+    )
+
     sla_due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     response_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -89,6 +96,10 @@ class Report(Base, TimestampMixin):
         order_by="ReportStatusHistory.created_at",
     )
     verifications = relationship("ReportVerification", back_populates="report")
+
+    duplicate_of = relationship(
+        "Report", remote_side=[id], backref="duplicates", foreign_keys=[duplicate_of_id]
+    )
 
 
 class ReportPhoto(Base, TimestampMixin):

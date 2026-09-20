@@ -86,6 +86,15 @@ export function MyReportsPage() {
               <div className="flex shrink-0 items-center gap-2">
                 <PriorityBadge level={r.priority_level} score={r.priority_score} />
                 <StatusBadge status={r.status} />
+                {r.duplicate_of_id !== null ? (
+                  <span className="badge bg-amber-100 text-amber-800">
+                    Part of #{r.duplicate_of_id}
+                  </span>
+                ) : r.duplicates_count > 0 ? (
+                  <span className="badge bg-amber-100 text-amber-800">
+                    +{r.duplicates_count} similar
+                  </span>
+                ) : null}
               </div>
             </Link>
           ))}

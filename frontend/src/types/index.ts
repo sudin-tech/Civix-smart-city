@@ -96,6 +96,8 @@ export interface ReportSummary {
   assigned_team_id: number | null;
   assigned_team_name: string | null;
   resolution_note: string | null;
+  duplicate_of_id: number | null;
+  duplicates_count: number;
   distance_km?: number;
   is_seed: boolean;
 }
@@ -135,6 +137,7 @@ export interface ReportDetail extends ReportSummary {
   verification?: VerificationInfo;
   assigned_team: TeamInfo | null;
   recommendation: Recommendation | null;
+  duplicates?: ReportSummary[];
   internal_notes?: string | null;
 }
 

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { reportsApi } from "@/services/endpoints";
 import { useAuth } from "@/app/auth";
 import { ErrorState, Spinner } from "@/components/ui/States";
@@ -9,6 +9,7 @@ import { ReportDescription, ReportFacts, ReportHeader, ReportPhotos } from "@/co
 import { ReportTimeline } from "@/components/ReportTimeline";
 import { ReportActions } from "@/features/reports/ReportActions";
 import { RouteBack } from "@/components/ui/RouteBack";
+import { Copy } from "lucide-react";
 
 export function ReportDetailPage() {
   const { id } = useParams();
@@ -56,6 +57,44 @@ export function ReportDetailPage() {
           </div>
         }
       />
+
+      {report.duplicate_of_id !== null ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <Copy className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+          <span className="font-medium">
+            This report is part of incident #<span className="font-mono">{report.duplicate_of_id}</span>.
+          </span>
+          {user?.role !== "CITIZEN" && (
+            <Link
+              to={`/admin/reports/${report.duplicate_of_id}`}
+              className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-amber-800 ring-1 ring-amber-300 hover:bg-amber-100"
+            >
+              View lead →
+            </Link>
+          )}
+        </div>
+      ) : report.duplicates_count > 0 ? (
+        <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <p className="flex items-center gap-2 font-medium">
+            <Copy className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+            +{report.duplicates_count} similar report{report.duplicates_count === 1 ? "" : "s"} for this incident.
+          </p>
+          {user?.role === "ADMIN" && (report.duplicates?.length ?? 0) > 0 && (
+            <ul className="mt-2 space-y-1">
+              {report.duplicates!.map((d) => (
+                <li key={d.id}>
+                  <Link
+                    to={`/admin/reports/${d.id}`}
+                    className="text-xs font-semibold text-amber-800 underline decoration-amber-300 hover:text-amber-950"
+                  >
+                    #{d.id} · {d.description}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
 
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">

@@ -83,7 +83,7 @@ TEAMS: list[dict] = [
         "categories": [ReportCategory.WASTE.value, ReportCategory.GREEN_SPACE.value,
                        ReportCategory.ENVIRONMENTAL_HAZARD.value],
         "wards": ["Ward 1", "Ward 2", "Ward 3", "Ward 4"],
-        "capacity": 5,
+        "capacity": 10,
         "members": [("team@civicos.dev", "Team Member", "Environmental Team 04")],
     },
     {
@@ -91,7 +91,7 @@ TEAMS: list[dict] = [
         "department": "Solid Waste Management",
         "categories": [ReportCategory.WASTE.value, ReportCategory.OTHER.value],
         "wards": ["Ward 1", "Ward 2", "Ward 5", "Ward 6"],
-        "capacity": 6,
+        "capacity": 10,
         "members": [("waste@civicos.dev", "Waste Crew Lead", "Waste Collection Team")],
     },
     {
@@ -99,7 +99,7 @@ TEAMS: list[dict] = [
         "department": "Water Supply & Drainage",
         "categories": [ReportCategory.WATER_DRAINAGE.value, ReportCategory.ENVIRONMENTAL_HAZARD.value],
         "wards": ["Ward 1", "Ward 3", "Ward 7", "Ward 8"],
-        "capacity": 4,
+        "capacity": 10,
         "members": [("water@civicos.dev", "Drainage Officer", "Water & Drainage Team")],
     },
     {
@@ -107,7 +107,7 @@ TEAMS: list[dict] = [
         "department": "Parks & Public Spaces",
         "categories": [ReportCategory.GREEN_SPACE.value, ReportCategory.WASTE.value],
         "wards": ["Ward 2", "Ward 4", "Ward 6"],
-        "capacity": 3,
+        "capacity": 10,
         "members": [("greenspace@civicos.dev", "Parks Officer", "Green Space Team")],
     },
     {
@@ -116,7 +116,7 @@ TEAMS: list[dict] = [
         "categories": [ReportCategory.ENVIRONMENTAL_HAZARD.value,
                        ReportCategory.AIR_POLLUTION.value, ReportCategory.ROAD_OBSTRUCTION.value],
         "wards": ["Ward 1", "Ward 2", "Ward 3", "Ward 4", "Ward 5", "Ward 6", "Ward 7", "Ward 8"],
-        "capacity": 2,
+        "capacity": 10,
         "members": [("emergency@civicos.dev", "Response Officer", "Emergency Response Team")],
     },
     {
@@ -125,7 +125,7 @@ TEAMS: list[dict] = [
         "categories": [ReportCategory.ROAD_OBSTRUCTION.value,
                        ReportCategory.PUBLIC_INFRASTRUCTURE.value],
         "wards": ["Ward 1", "Ward 3", "Ward 5", "Ward 7"],
-        "capacity": 4,
+        "capacity": 10,
         "members": [],
     },
 ]
