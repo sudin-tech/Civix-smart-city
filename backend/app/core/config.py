@@ -38,6 +38,15 @@ class Settings(BaseSettings):
     WAQI_LOCATION: str = "here"
     WEATHER_API_URL: str = "https://api.open-meteo.com/v1/forecast"
 
+    # --- Email (SMTP) ---
+    EMAIL_ENABLED: bool = False
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_STARTTLS: bool = True
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = "CivicOS <no-reply@civicos.local>"
+
     # --- Seed ---
     SEED_PASSWORD: str = "demo1234"
 

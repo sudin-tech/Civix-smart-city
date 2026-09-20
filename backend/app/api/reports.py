@@ -28,7 +28,7 @@ from app.schemas.report import (
     StatusChangeRequest,
     VerifyRequest,
 )
-from app.services import notifications
+from app.services import emails, notifications
 from app.services.categories import CATEGORY_MAP, CATEGORIES, subcategory_from_answers
 from app.services.geolocation import haversine_km, nearest_ward
 from app.services.priority import calculate_priority
@@ -393,10 +393,25 @@ async def assign_team(
         )
     await notifications.notify(
         db, user_id=report.reported_by, type=NotificationType.ASSIGNMENT.value,
-        title="Your report was assigned",
-        body=f"Your report was assigned to {team.name}.",
+        title="Team assigned to your report",
+        body=(
+            f"Your report #{report.id} was reviewed, and {team.name} "
+            "has been assigned to fix the issue."
+        ),
         link=f"/citizen/reports/{report.id}", report_id=report.id,
     )
+
+    reporter = await db.get(User, report.reported_by)
+    if reporter is not None:
+        await emails.send_email(
+            reporter.email,
+            f"Team assigned to your report #{report.id}",
+            (
+                f"Your report #{report.id} was reviewed, and {team.name} has been "
+                "assigned to fix the issue.\n\n"
+                f"Track its progress: {settings.FRONTEND_ORIGIN}/citizen/reports/{report.id}"
+            ),
+        )
 
     await db.commit()
     updated = await load_report(db, report.id)

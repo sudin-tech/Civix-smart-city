@@ -15,8 +15,10 @@ from app.core.enums import (
     ReportStatus,
     VerificationStatus,
 )
+from app.core.config import settings
 from app.db.models.report import Report, ReportStatusHistory, ReportVerification
-from app.services import notifications
+from app.db.models.user import User
+from app.services import emails, notifications
 
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     ReportStatus.REPORTED.value: {
@@ -178,8 +180,8 @@ async def _side_effect_notifications(db, report: Report, new_status: str, old_st
             ReportStatus.ACCEPTED.value: ("Status update", "A response team accepted your report."),
             ReportStatus.IN_PROGRESS.value: ("Status update", "A response team started working on your report."),
             ReportStatus.RESOLVED.value: (
-                "Report resolved — please verify.",
-                "The problem you reported has been marked resolved. Please confirm.",
+                "Issue resolved",
+                "The reported issue has been resolved by the assigned team. Please verify the fix.",
             ),
             ReportStatus.REJECTED.value: ("Report rejected", "The municipality rejected this report. Contact support for details."),
         }
@@ -194,3 +196,16 @@ async def _side_effect_notifications(db, report: Report, new_status: str, old_st
                 link=f"/citizen/reports/{report.id}",
                 report_id=report.id,
             )
+            if new_status == ReportStatus.RESOLVED.value:
+                reporter = await db.get(User, report.reported_by)
+                if reporter is not None:
+                    await emails.send_email(
+                        reporter.email,
+                        f"Your reported issue #{report.id} has been resolved",
+                        (
+                            f"Good news — the issue you reported (#{report.id}) has been "
+                            "resolved by the assigned team.\n\n"
+                            f"Please verify the fix in the app: "
+                            f"{settings.FRONTEND_ORIGIN}/citizen/reports/{report.id}"
+                        ),
+                    )

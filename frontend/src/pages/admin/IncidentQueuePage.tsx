@@ -139,8 +139,7 @@ export function IncidentQueuePage() {
                     <p className="mt-0.5 line-clamp-1 max-w-md text-xs text-slate-500">{r.description}</p>
                   </td>
                   <td className="px-4 py-3">
-                    <PriorityBadge level={r.priority_level} />
-                    <span className="ml-1.5 text-xs font-bold text-slate-500">{r.priority_score}</span>
+                    <PriorityBadge level={r.priority_level} score={r.priority_score} />
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge status={r.status} />

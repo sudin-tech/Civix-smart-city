@@ -135,6 +135,63 @@ async def test_resolution_requires_note(client):
     assert resp.status_code == 422
 
 
+async def test_citizen_notified_of_assignment_and_resolution(client, monkeypatch):
+    from app.services import emails
+
+    sent: dict[str, list[tuple[str, str]]] = {}
+
+    async def fake_send(to_email: str, subject: str, body: str) -> bool:
+        sent.setdefault(to_email, []).append((subject, body))
+        return True
+
+    monkeypatch.setattr(emails, "send_email", fake_send)
+
+    admin = await make_user("nfnadmin@civicos.dev", role=UserRole.ADMIN)
+    member = await make_user("nfnmember@civicos.dev", role=UserRole.TEAM_MEMBER)
+    team = await make_team()
+    await add_member_to_team(team.id, member)
+
+    citizen_token = await register_citizen(client, "nfn@civicos.dev", ward="Ward 2")
+    report = await _create_report(client, citizen_token)
+    rid = report["id"]
+
+    admin_token = await login(client, admin.email)
+    assigned = await client.post(
+        f"/api/reports/{rid}/assign", json={"team_id": team.id, "note": "Go"}, headers=auth(admin_token)
+    )
+    assert assigned.status_code == 200, assigned.text
+
+    bell = (await client.get("/api/users/me/notifications", headers=auth(citizen_token))).json()
+    assert any(
+        n["type"] == "ASSIGNMENT" and n["title"] == "Team assigned to your report" and team.name in n["body"]
+        for n in bell
+    )
+
+    emails_to_citizen = sent.get("nfn@civicos.dev", [])
+    assert any("assigned to fix the issue" in body for _, body in emails_to_citizen)
+
+    member_token = await login(client, member.email)
+    for s in ("ACCEPTED", "IN_PROGRESS"):
+        resp = await client.post(
+            f"/api/reports/{rid}/status", json={"new_status": s}, headers=auth(member_token)
+        )
+        assert resp.status_code == 200, resp.text
+
+    resp = await client.post(
+        f"/api/reports/{rid}/status",
+        json={"new_status": "RESOLVED", "resolution_note": "Debris removed."},
+        headers=auth(member_token),
+    )
+    assert resp.status_code == 200, resp.text
+
+    bell = (await client.get("/api/users/me/notifications", headers=auth(citizen_token))).json()
+    resolved = [n for n in bell if n["type"] == "RESOLUTION"]
+    assert resolved and any("resolved" in n["body"] for n in resolved)
+
+    emails_to_citizen = sent.get("nfn@civicos.dev", [])
+    assert any("has been resolved" in subject.lower() or "resolved" in subject.lower() for subject, _ in emails_to_citizen)
+
+
 async def test_illegal_transition_blocked(client):
     admin = await make_user("transadmin@civicos.dev", role=UserRole.ADMIN)
     citizen_token = await register_citizen(client, "trans@civicos.dev", ward="Ward 2")

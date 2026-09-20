@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import get_current_user, require_roles
-from app.core.enums import ReportStatus, UserRole
+from app.core.enums import NotificationType, ReportStatus, UserRole
 from app.core.security import hash_password
 from app.db.models.alert import EnvironmentalAlert
 from app.db.models.report import Report
@@ -15,6 +15,7 @@ from app.db.models.team import TeamMember
 from app.db.models.user import User
 from app.db.session import get_db
 from app.schemas.report import AlertCreate
+from app.services import notifications
 from app.services.serializers import iso
 
 router = APIRouter(prefix="/alerts", tags=["alerts"])
@@ -88,6 +89,23 @@ async def create_alert(
     db.add(alert)
     await db.commit()
     await db.refresh(alert)
+
+    filters = [User.role == UserRole.CITIZEN.value, User.is_active.is_(True)]
+    if admin.municipality_id is not None:
+        filters.append(User.municipality_id == admin.municipality_id)
+    citizens = (await db.execute(select(User.id).where(*filters))).scalars().all()
+    for citizen_id in citizens:
+        await notifications.notify(
+            db,
+            user_id=citizen_id,
+            type=NotificationType.ALERT.value,
+            title=payload.title,
+            body=payload.message,
+            link="/citizen",
+        )
+    if citizens:
+        await db.commit()
+
     return serialize_alert(alert)
 
 
@@ -104,3 +122,17 @@ async def update_alert(
     alert.is_active = is_active
     await db.commit()
     return serialize_alert(alert)
+
+
+@router.delete("/{alert_id}", summary="Delete an alert (admin)")
+async def delete_alert(
+    alert_id: int,
+    admin: User = Depends(require_roles(UserRole.ADMIN)),
+    db: AsyncSession = Depends(get_db),
+):
+    alert = await db.get(EnvironmentalAlert, alert_id)
+    if alert is None:
+        raise HTTPException(status_code=404, detail="Alert not found.")
+    await db.delete(alert)
+    await db.commit()
+    return {"message": "Alert deleted."}

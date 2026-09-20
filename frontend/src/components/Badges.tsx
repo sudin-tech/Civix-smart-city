@@ -4,7 +4,7 @@ import { PRIORITY_DOT, PRIORITY_STYLES, STATUS_LABEL, STATUS_STYLES, VERIFICATIO
 export function StatusBadge({ status }: { status: ReportStatus }) {
   const label = STATUS_LABEL[status] ?? status;
   return (
-    <span className={`badge w-40 ring-1 ${STATUS_STYLES[status] ?? STATUS_STYLES.REPORTED}`}>
+    <span className={`badge w-40 justify-center ring-1 ${STATUS_STYLES[status] ?? STATUS_STYLES.REPORTED}`}>
       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
       <span className="min-w-0 truncate" title={label}>
         {label}
@@ -17,7 +17,8 @@ export function PriorityBadge({ level, score }: { level: PriorityLevel; score?: 
   const label = level.charAt(0) + level.slice(1).toLowerCase();
   return (
     <span className={`badge w-40 ring-1 ${PRIORITY_STYLES[level] ?? PRIORITY_STYLES.LOW}`}>
-      <span className="inline-flex min-w-0 flex-1 items-center gap-1.5">
+      <span className="flex-1" aria-hidden="true" />
+      <span className="inline-flex min-w-0 items-center gap-1.5">
         <span
           className={`h-1.5 w-1.5 shrink-0 rounded-full ${PRIORITY_DOT[level] ?? "bg-slate-400"}`}
           aria-hidden="true"
@@ -26,18 +27,18 @@ export function PriorityBadge({ level, score }: { level: PriorityLevel; score?: 
           {label}
         </span>
       </span>
-      {score != null && <span className="shrink-0 tabular-nums">{score}</span>}
+      <span className="flex-1 text-right tabular-nums">{score != null ? score : ""}</span>
     </span>
   );
 }
 
 export function SlaBadge({ dueAt, overdue }: { dueAt: string | null; overdue: boolean }) {
-  if (!dueAt) return <span className="badge w-40 bg-slate-100 text-slate-600">No SLA</span>;
+  if (!dueAt) return <span className="badge w-40 justify-center bg-slate-100 text-slate-600">No SLA</span>;
   const tone = overdue
     ? "bg-red-100 text-red-800"
     : "bg-emerald-50 text-emerald-800";
   return (
-    <span className={`badge w-40 ${tone}`}>
+    <span className={`badge w-40 justify-center ${tone}`}>
       <span className="min-w-0 truncate" title={formatSlaRemaining(dueAt, overdue)}>
         {formatSlaRemaining(dueAt, overdue)}
       </span>

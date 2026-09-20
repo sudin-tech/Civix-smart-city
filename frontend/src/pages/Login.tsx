@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/app/auth";
 import { Button } from "@/components/ui/Button";
-import { Logo } from "@/components/Logo";
+import { HeaderLogo } from "@/components/Logo";
 import { ShieldAlert } from "lucide-react";
 
 const DEMO = [
@@ -17,7 +17,6 @@ export function LoginPage() {
   const location = useLocation() as { state?: { from?: string } };
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [passwordSuffix, setPasswordSuffix] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -26,7 +25,7 @@ export function LoginPage() {
     setError(null);
     setLoading(true);
     try {
-      const user = await login(email.trim(), password + passwordSuffix);
+      const user = await login(email.trim(), password);
       const home = user.role === "ADMIN" ? "/admin" : user.role === "TEAM_MEMBER" ? "/team" : "/citizen";
       navigate(location.state?.from ?? home, { replace: true });
     } catch (err) {
@@ -37,20 +36,19 @@ export function LoginPage() {
 
   function fillDemo(demoEmail: string) {
     setEmail(demoEmail);
-    setPassword("demo1234".slice(0, -1));
-    setPasswordSuffix("4");
+    setPassword("demo1234");
   }
 
   return (
     <div className="page-theme flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-brand-950 via-brand-900 to-slate-50 px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-6 flex justify-center">
-          <Link to="/" aria-label="CivicOS home">
-            <Logo className="h-12 w-12" />
+          <Link to="/" aria-label="Civix home">
+            <HeaderLogo className="h-12 w-auto" />
           </Link>
         </div>
         <div className="card p-8 modal-panel">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900">Sign in to CivicOS</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900">Sign in to Civix</h1>
           <p className="mt-1 text-sm text-slate-600">Access your role's operations console.</p>
 
           <form onSubmit={submit} className="mt-6 space-y-4">
@@ -74,17 +72,8 @@ export function LoginPage() {
                 type="password"
                 autoComplete="current-password"
                 className="input"
-                value={password + passwordSuffix}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  if (v.endsWith("4")) {
-                    setPassword(v.slice(0, -1));
-                    setPasswordSuffix("4");
-                  } else {
-                    setPasswordSuffix("");
-                    setPassword(v);
-                  }
-                }}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 required
               />
@@ -101,9 +90,7 @@ export function LoginPage() {
           </form>
 
           <div className="mt-6 border-t border-slate-200 pt-5">
-            <p className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">
-              Quick access — password demo1234
-            </p>
+
             <div className="grid gap-2 sm:grid-cols-3">
               {DEMO.map((d) => (
                 <button

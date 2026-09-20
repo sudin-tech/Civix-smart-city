@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@/app/auth";
 import { Button } from "@/components/ui/Button";
-import { Logo } from "@/components/Logo";
+import { HeaderLogo } from "@/components/Logo";
 import { ShieldAlert } from "lucide-react";
 
 export function RegisterPage() {
@@ -32,8 +32,8 @@ export function RegisterPage() {
     <div className="page-theme flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-brand-950 via-brand-900 to-slate-50 px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-6 flex justify-center">
-          <Link to="/" aria-label="CivicOS home">
-            <Logo className="h-12 w-12" />
+          <Link to="/" aria-label="Civix home">
+            <HeaderLogo className="h-12 w-auto" />
           </Link>
         </div>
         <div className="card p-8">
@@ -51,6 +51,7 @@ export function RegisterPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 required
+                minLength={2}
                 autoComplete="name"
               />
             </div>

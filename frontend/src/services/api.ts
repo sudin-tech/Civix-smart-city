@@ -14,12 +14,33 @@ export function setToken(token: string | null) {
   }
 }
 
+function describeError(status: number, detail: unknown): string {
+  if (typeof detail === "string") return detail;
+  if (detail && typeof detail === "object") {
+    const d = detail as { detail?: unknown; message?: unknown };
+    if (Array.isArray(d.detail)) {
+      const parts = d.detail
+        .map((x) => {
+          const item = x as { loc?: unknown[]; msg?: unknown };
+          const loc = (item.loc ?? []).filter((p) => p !== "body" && p !== "query").join(".");
+          const msg = typeof item.msg === "string" ? item.msg : "";
+          return loc ? `${loc.replace(/_/g, " ")}: ${msg}` : msg;
+        })
+        .filter(Boolean);
+      if (parts.length > 0) return parts.join(" · ");
+    }
+    if (typeof d.detail === "string") return d.detail;
+    if (typeof d.message === "string") return d.message;
+  }
+  return `Request failed (${status}).`;
+}
+
 export class ApiError extends Error {
   status: number;
   detail: unknown;
 
   constructor(status: number, detail: unknown) {
-    super(typeof detail === "string" ? detail : "Request failed.");
+    super(describeError(status, detail));
     this.status = status;
     this.detail = detail;
   }

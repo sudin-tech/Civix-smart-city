@@ -109,6 +109,8 @@ export const environmentalApi = {
   createAlert: (payload: unknown) => api<Alert>("/api/alerts", { method: "POST", body: JSON.stringify(payload) }),
   toggleAlert: (id: number, isActive: boolean) =>
     api<Alert>(`/api/alerts/${id}?is_active=${isActive}`, { method: "PATCH" }),
+  deleteAlert: (id: number) =>
+    api<{ message: string }>(`/api/alerts/${id}`, { method: "DELETE" }),
   snapshot: (lat?: number, lng?: number) => {
     const params = new URLSearchParams();
     if (lat !== undefined) params.set("latitude", String(lat));

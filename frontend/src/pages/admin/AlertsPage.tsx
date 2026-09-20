@@ -6,7 +6,7 @@ import { Modal } from "@/components/ui/Modal";
 import { AlertSeverityBadge } from "@/components/Badges";
 import { EmptyState, ErrorState, Spinner } from "@/components/ui/States";
 import { fmtDateTimeShort } from "@/utils/datetime";
-import { Megaphone } from "lucide-react";
+import { Megaphone, Trash2 } from "lucide-react";
 
 export function AlertsPage() {
   const queryClient = useQueryClient();
@@ -15,6 +15,16 @@ export function AlertsPage() {
 
   const toggle = useMutation({
     mutationFn: ({ id, active }: { id: number; active: boolean }) => environmentalApi.toggleAlert(id, active),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["alerts"] }),
+  });
+
+  const remove = useMutation({
+    mutationFn: ({ id, title }: { id: number; title: string }) => {
+      if (!window.confirm(`Delete alert "${title}"? This cannot be undone.`)) {
+        return Promise.reject(new Error("cancelled"));
+      }
+      return environmentalApi.deleteAlert(id);
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["alerts"] }),
   });
 
@@ -67,7 +77,7 @@ export function AlertsPage() {
                   {a.expires_at && <span> · until {fmtDateTimeShort(a.expires_at)}</span>}
                 </div>
               </div>
-              <div className="mt-3 flex justify-end">
+              <div className="mt-3 flex justify-end gap-2">
                 <Button
                   variant="secondary"
                   size="sm"
@@ -75,6 +85,15 @@ export function AlertsPage() {
                   loading={toggle.isPending}
                 >
                   {a.is_active ? "Deactivate" : "Activate"}
+                </Button>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={() => remove.mutate({ id: a.id, title: a.title })}
+                  loading={remove.isPending}
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  Delete
                 </Button>
               </div>
             </div>

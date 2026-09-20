@@ -41,8 +41,8 @@ Built with **FastAPI + PostgreSQL + React (Vite)**, seeded with realistic Kathma
 - **Centralized status workflow** — `REPORTED → ASSIGNED → ACCEPTED → IN_PROGRESS → RESOLVED → VERIFIED` with a strict transition map, full audit history, in-app notifications, rejection/cancellation, reassignment requests, and a citizen **verify-or-dispute** gate that reopens the loop on dispute.
 - **Photos re-score priority** — evidence images uploaded as before/after/evidence are validated (content type, size, UUID filenames) and boost the report score on upload (evidence-aware triage).
 - **Admin analytics** — live KPIs, hotspot wards by category, ward/category breakdowns, team performance (load, completion, overdue, avg resolution time), and environmental-impact proxies.
-- **Environmental snapshot** — live AQI (WAQI) + weather (Open-Meteo) with clearly-labeled offline fallbacks, plus authority-issued public alerts.
-- **Notifications** — in-app notifications driven by status changes (assignment → team, resolution → citizen, etc.).
+- **Environmental snapshot** — live AQI (Open-Meteo Air Quality, with WAQI as an optional secondary when a key is set) + weather (Open-Meteo), fetched in real time with clearly-labeled offline fallbacks, plus authority-issued public alerts.
+- **Notifications** — every stakeholder stays in the loop via in-app notifications **and optional email**: citizens are told the moment their report is reviewed and a team is assigned, then again when the reported issue is resolved (with a verify-or-dispute gate); teams get new-assignment alerts; admins get reassignment and verification notices; broadcast alerts reach every active citizen.
 
 ## Tech stack
 
@@ -74,8 +74,8 @@ Built with **FastAPI + PostgreSQL + React (Vite)**, seeded with realistic Kathma
               ▼                                                   ▼
    ┌──────────────────────┐                     ┌───────────────────────┐
    │  PostgreSQL 16        │                     │  External providers    │
-   │  reports · teams ·    │                     │  WAQI (AQI)            │
-   │  users · alerts ·     │                     │  Open-Meteo (weather)  │
+   │  reports · teams ·    │                     │  Open-Meteo (AQI +       │
+   │  users · alerts ·     │                     │   weather) · WAQI (AQI)  │
    │  snapshots · audit    │                     │  (graceful fallbacks)  │
    └──────────────────────┘                     └───────────────────────┘
 ```
@@ -100,8 +100,9 @@ All business logic lives in `backend/app/services/`:
 | Team recommendation | `services/team_assignment.py` | 100-point explainable scoring: category match +40, ward coverage +30, available +20, low workload +10. |
 | Status workflow | `services/status.py` | `ALLOWED_TRANSITIONS` map, `change_status()` (writes audit history, timestamps, notifications), `create_verification()` (verify/dispute). |
 | Analytics | `services/analytics.py` | Dashboard KPIs, categories/wards breakdowns, hotspots, team performance, environmental impact proxies, SLA compliance, resolution rate. |
-| External data | `services/external_data.py` | Live WAQI AQI + Open-Meteo weather with strict fallbacks returned as clearly-labeled estimates (`is_demo`), cached in `air_quality_snapshots`. |
+| External data | `services/external_data.py` | Realtime AQI via Open-Meteo Air Quality (keyless) with WAQI fallback when configured, plus Open-Meteo weather; unavailable sources fall back to clearly-labeled estimates (`is_demo`), cached in `air_quality_snapshots`. |
 | Notifications | `services/notifications.py` | In-app notification rows driven by status transitions. |
+| Transactional email | `services/emails.py` | Optional SMTP delivery (stdlib `smtplib`); logs to console when `EMAIL_ENABLED=false`. Assignment → citizen, resolution → citizen. |
 | Serializers | `services/serializers.py` | Role-aware report serialization, team recommendation payload, loading options. |
 
 ## Data model
@@ -184,10 +185,14 @@ Reference-only copy of all settings (create `.env` values in `backend/.env`).
 | `FRONTEND_ORIGIN` | `http://localhost:5173` | CORS allowlist. |
 | `UPLOAD_DIR` | `uploads` | Where evidence photos are stored (served at `/uploads`). |
 | `MAX_UPLOAD_MB` | `5` | Max photo size. |
-| `WAQI_API_KEY` | *(empty)* | Live AQI; when empty, a clearly-labeled regional estimate is served. |
+| `WAQI_API_KEY` | *(empty)* | Optional WAQI key used as a secondary AQI source. AQI is live via keyless Open-Meteo Air Quality regardless; when neither is reachable a clearly-labeled estimate is served. |
 | `WEATHER_API_URL` | `https://api.open-meteo.com/v1/forecast` | Keyless live weather. |
 | `SEED_PASSWORD` | `demo1234` | Password for all seeded accounts. |
 | `DEFAULT_LAT` / `DEFAULT_LNG` | `27.7172` / `85.3240` | Kathmandu Valley base coordinates (also seed geo). |
+| `EMAIL_ENABLED` | `false` | Send transaction emails over SMTP; when `false`, emails are logged instead. |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_STARTTLS` | `smtp.example.com` / `587` / `true` | SMTP server connection. |
+| `SMTP_USER` / `SMTP_PASSWORD` | *(empty)* | SMTP auth credentials. |
+| `SMTP_FROM` | `CivicOS <no-reply@civicos.local>` | Sender address on outgoing mail. |
 
 ### `frontend/.env`
 
@@ -222,7 +227,7 @@ All routes are prefixed with `/api` and documented interactively at `/docs`. Pri
 | **users** | `GET /users` · `GET /users/{user_id}` · `GET /users/me/notifications/unread-count` · `POST /users/me/notifications/{id}/read` |
 | **reports** | `GET /reports/categories` · `POST /reports` · `GET /reports` (filter + paginate) · `GET /reports/{id}` · `GET /reports/{id}/recommendation` · `POST /reports/{id}/photos` · `POST /reports/{id}/assign` · `POST /reports/{id}/status` · `POST /reports/{id}/verify` · `PATCH /reports/{id}/internal-notes` |
 | **teams** | `GET /teams` · `GET /teams/my` · `GET /teams/{id}` · `GET /teams/{id}/tasks` |
-| **alerts** | `GET /alerts` (public) · `POST /alerts` (admin) · `PATCH /alerts/{id}` (admin) |
+| **alerts** | `GET /alerts` (public) · `POST /alerts` (admin, broadcasts an ALERT notification to every active citizen) · `PATCH /alerts/{id}` (admin) |
 | **dashboard** | `GET /dashboard/metrics` · `recent-reports` · `hotspots` · `team-performance` · `category-breakdown` · `ward-breakdown` · `environmental-impact` · `environmental-snapshot` (public) |
 | **environment** | `GET /air-quality` · `GET /weather` |
 | **geo** | `GET /geo/ward` (derive nearest ward from coordinates, approximation) |
@@ -274,9 +279,10 @@ Coverage by module:
 | `backend/tests/test_auth.py` | register / duplicate email / weak password / wrong password / token gating / role gates |
 | `backend/tests/test_priority.py` | baseline scores, critical thresholds, photo boost + explainability, per-category scoring, unknowns |
 | `backend/tests/test_reports.py` | creation + scoring, required answers, invalid answers/categories, ownership privacy, sorting, photo 415/403, filters |
-| `backend/tests/test_workflow.py` | full citizen loop, resolution-note requirement, illegal transitions, dispute-reopens loop, only-reporter-verifies |
+| `backend/tests/test_workflow.py` | full citizen loop, resolution-note requirement, illegal transitions, dispute-reopens loop, only-reporter-verifies, citizen notified + emailed on assignment and resolution |
 | `backend/tests/test_analytics.py` | metrics shape, hotspots, breakdowns, team performance, environmental impact |
 | `backend/tests/test_geo.py` | ward derivation (nearest-centroid), geo endpoint auth/validation, server-side fallback |
+| `backend/tests/test_alerts.py` | authority alerts fan out to citizens as bell notifications; admins/team not notified |
 | `frontend/src/utils/format.test.ts` | formatting helpers (dates, durations, SLA, labels) |
 | `frontend/e2e/core-loop.spec.ts` | real-browser end-to-end: landing → report → assign → resolve → verify |
 | `frontend/e2e/surfaces.spec.ts` | admin analytics / alerts / team surfaces |

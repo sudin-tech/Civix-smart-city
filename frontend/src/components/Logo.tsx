@@ -1,3 +1,5 @@
+import brandImg from "@/assets/img.png";
+
 export function Logo({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
@@ -6,6 +8,10 @@ export function Logo({ className = "h-8 w-8" }: { className?: string }) {
       <circle cx="16" cy="20" r="2.4" fill="#bedce8" />
     </svg>
   );
+}
+
+export function HeaderLogo({ className = "h-10 w-auto" }: { className?: string }) {
+  return <img src={brandImg} alt="Civix" className={`${className} object-contain`} />;
 }
 
 export function Wordmark({ light = false }: { light?: boolean }) {

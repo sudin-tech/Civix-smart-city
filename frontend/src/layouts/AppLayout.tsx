@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/app/auth";
 import { DASHBOARD_BY_ROLE } from "@/app/guards";
 import { NotificationBell } from "@/components/NotificationBell";
-import { Wordmark } from "@/components/Logo";
+import { HeaderLogo } from "@/components/Logo";
 import { roleName } from "@/utils/roles";
 import {
   ArrowUp,
@@ -55,8 +55,8 @@ export function AppLayout() {
     <div className="min-h-screen bg-slate-50">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 lg:px-8">
-          <NavLink to={DASHBOARD_BY_ROLE[user.role]} className="flex items-center" aria-label="CivicOS home">
-            <Wordmark />
+          <NavLink to={DASHBOARD_BY_ROLE[user.role]} className="flex items-center" aria-label="Civix home">
+            <HeaderLogo />
           </NavLink>
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
             {items.map((item) => (

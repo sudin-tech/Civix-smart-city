@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Wordmark } from "@/components/Logo";
+import { HeaderLogo } from "@/components/Logo";
 import { ReportMap } from "@/components/ReportMap";
 import { KTM_CENTER } from "@/utils/geo";
 import {
@@ -51,7 +51,7 @@ export function LandingPage() {
     <div className="page-theme min-h-screen bg-slate-50">
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 lg:px-8">
-          <Wordmark />
+          <HeaderLogo />
           <nav className="flex items-center gap-2" aria-label="Site">
             <Link to="/login" className="btn-secondary">Sign in</Link>
             <Link to="/register" className="btn-primary">Get started</Link>
@@ -68,7 +68,7 @@ export function LandingPage() {
               <span className="text-brand-700">measurable action.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
-              CivicOS connects citizens, municipal operators and field teams in one response loop —
+              Civix connects citizens, municipal operators and field teams in one response loop —
               every report scored, assigned, resolved, verified and measured.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
@@ -189,7 +189,7 @@ export function LandingPage() {
         <div className="mx-auto max-w-6xl px-4 lg:px-8">
           <div className="grid gap-10 py-12 lg:grid-cols-2 lg:items-start">
             <div>
-              <Wordmark />
+              <HeaderLogo />
               <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-600">
                 One municipal response loop for environmental problems — reported, prioritised,
                 assigned, resolved, verified and measured in the open.
@@ -224,7 +224,7 @@ export function LandingPage() {
             </div>
           </div>
           <div className="border-t border-slate-200 py-6">
-            <p className="text-xs text-slate-500">© {new Date().getFullYear()} CivicOS. All rights reserved.</p>
+            <p className="text-xs text-slate-500">© {new Date().getFullYear()} Civix. All rights reserved.</p>
           </div>
         </div>
       </footer>

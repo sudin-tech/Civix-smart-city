@@ -34,6 +34,86 @@ def aqi_category(aqi: int) -> str:
     return "Hazardous"
 
 
+# US EPA AQI breakpoints (upper concentration bound per AQI band) for PM2.5 / PM10,
+# both reported in µg/m³ which matches Open-Meteo's units.
+_PM25_BREAKPOINTS = [12.0, 35.4, 55.4, 150.4, 250.4, 350.4, 500.4]
+_PM10_BREAKPOINTS = [54, 154, 254, 354, 424, 504, 604]
+
+
+def _epa_sub_index(value: float | None, breakpoints: list[float]) -> int | None:
+    """US EPA AQI sub-index for a concentration in the given pollutant's units."""
+    if value is None:
+        return None
+    aqi_low = [0, 50, 100, 150, 200, 300, 400]
+    aqi_high = [50, 100, 150, 200, 300, 400, 500]
+    bounds = [0.0] + breakpoints
+    for i, upper in enumerate(breakpoints):
+        if value <= upper:
+            lo_c, hi_c = bounds[i], upper
+            lo_a, hi_a = aqi_low[i], aqi_high[i]
+            return int(round(lo_a + (hi_a - lo_a) * (value - lo_c) / (hi_c - lo_c)))
+    return 500
+
+
+async def _fetch_air_quality_openmeteo(lat: float | None, lng: float | None) -> dict | None:
+    """Realtime AQI from Open-Meteo's Air Quality API (keyless, live US AQI)."""
+    lat = lat or settings.DEFAULT_LAT
+    lng = lng or settings.DEFAULT_LNG
+    try:
+        async with httpx.AsyncClient(timeout=8) as client:
+            resp = await client.get(
+                "https://air-quality-api.open-meteo.com/v1/air-quality",
+                params={
+                    "latitude": lat,
+                    "longitude": lng,
+                    "current": (
+                        "us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,"
+                        "sulphur_dioxide,carbon_monoxide"
+                    ),
+                },
+            )
+            payload = resp.json()
+        current = payload.get("current") or {}
+        if not current:
+            return None
+
+        us_aqi = current.get("us_aqi")
+        pollutants = {
+            "PM2.5": current.get("pm2_5"),
+            "PM10": current.get("pm10"),
+            "O3": current.get("ozone"),
+            "NO2": current.get("nitrogen_dioxide"),
+            "SO2": current.get("sulphur_dioxide"),
+            "CO": current.get("carbon_monoxide"),
+        }
+        pollutants = {k: v for k, v in pollutants.items() if v is not None}
+
+        if us_aqi is None:
+            sub_indices = [
+                _epa_sub_index(pollutants.get("PM2.5"), _PM25_BREAKPOINTS),
+                _epa_sub_index(pollutants.get("PM10"), _PM10_BREAKPOINTS),
+            ]
+            valid = [i for i in sub_indices if i is not None]
+            if not valid:
+                return None
+            aqi = max(valid)
+        else:
+            aqi = int(round(us_aqi))
+
+        return {
+            "aqi": aqi,
+            "category": aqi_category(aqi),
+            "station": "Open-Meteo air quality",
+            "pollutants": pollutants,
+            "source": "Open-Meteo (open-meteo.com)",
+            "sampled_at": datetime.now(timezone.utc),
+            "is_demo": False,
+        }
+    except Exception as exc:  # network errors, non-JSON etc.
+        logger.warning("Open-Meteo air quality fetch failed (%s).", exc)
+        return None
+
+
 async def _fetch_waqi(lat: float, lng: float) -> dict | None:
     key = settings.WAQI_API_KEY.strip()
     if not key:
@@ -108,7 +188,10 @@ async def _demo_aqi(db: AsyncSession, lat: float | None, lng: float | None) -> d
 async def get_air_quality(
     db: AsyncSession, lat: float | None = None, lng: float | None = None
 ) -> dict:
-    live = await _fetch_waqi(lat or settings.DEFAULT_LAT, lng or settings.DEFAULT_LNG)
+    # Source order: Open-Meteo (keyless, live) → WAQI (only when a key is set) → cached estimate.
+    live = await _fetch_air_quality_openmeteo(lat, lng)
+    if live is None and settings.WAQI_API_KEY.strip():
+        live = await _fetch_waqi(lat, lng)
     if live is not None:
         snapshot = AirQualitySnapshot(
             latitude=lat, longitude=lng,
@@ -116,14 +199,13 @@ async def get_air_quality(
             aqi=live["aqi"], category=live["category"],
             pollutants=live["pollutants"], station=live["station"],
             source=live["source"], is_demo=False,
-            sampled_at=datetime.now(timezone.utc),
+            sampled_at=live["sampled_at"],
         )
         db.add(snapshot)
         await db.commit()
         return {**live, "location_label": "Current location"}
 
-    demo = await _demo_aqi(db, lat, lng)
-    return demo
+    return await _demo_aqi(db, lat, lng)
 
 
 async def get_weather(lat: float | None = None, lng: float | None = None) -> dict:
