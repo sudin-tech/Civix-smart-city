@@ -43,7 +43,7 @@ export function EnvironmentalLeaves() {
             Air quality
           </p>
           <p className="mt-2 text-3xl font-bold text-slate-900">
-            {aqi.aqi ?? "—"}
+            {aqi.aqi ?? ""}
             <span className="ml-2 text-sm font-semibold text-slate-500">AQI</span>
           </p>
           <span className={`badge mt-2 ${aqiTone(aqi.aqi ?? null)}`}>{aqi.category}</span>

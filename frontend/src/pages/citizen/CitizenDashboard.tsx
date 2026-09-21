@@ -42,7 +42,7 @@ export function CitizenDashboard() {
         <div>
           <h1 className="page-title">Welcome back, {user?.full_name.split(" ")[0]}</h1>
           <p className="text-sm text-slate-600">
-            Reporting from <span className="font-semibold">{pinned}</span> — track your reports and the city around you.
+            Reporting from <span className="font-semibold">{pinned}</span>. Track your reports and the city around you.
           </p>
         </div>
         <Link to="/citizen/new" className="btn-primary">
@@ -54,7 +54,7 @@ export function CitizenDashboard() {
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
           label="My reports"
-          value={meList?.meta.total ?? "—"}
+          value={meList?.meta.total ?? ""}
           hint="All time"
           icon={<ClipboardList className="h-5 w-5" aria-hidden="true" />}
         />
@@ -79,7 +79,7 @@ export function CitizenDashboard() {
         <Card className="overflow-hidden p-0">
           <div className="flex items-center justify-between px-5 py-4">
             <div>
-              <h2 className="font-display text-lg font-bold text-slate-900">Recent public incidents</h2>
+              <h2 className="section-title">Recent public incidents</h2>
               <p className="text-sm text-slate-600">What neighbours are reporting.</p>
             </div>
             <Link to="/citizen/reports" className="text-sm font-bold text-brand-700 hover:text-brand-800">

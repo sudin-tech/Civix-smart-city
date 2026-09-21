@@ -180,7 +180,7 @@ export function ReportMap({
           {markers.length} incident{markers.length === 1 ? "" : "s"} in this view
         </p>
         <p className="text-xs text-slate-500">
-          Map tiles unavailable · center {center?.[0].toFixed(3) ?? "—"}, {center?.[1].toFixed(3) ?? "—"}
+          Map tiles unavailable · center {center?.[0].toFixed(3) ?? ""}, {center?.[1].toFixed(3) ?? ""}
         </p>
       </div>
     );

@@ -52,20 +52,20 @@ export function AnalyticsPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
           label="Resolution rate"
-          value={metrics.data ? `${metrics.data.resolution_rate_percent}%` : "—"}
+          value={metrics.data ? `${metrics.data.resolution_rate_percent}%` : ""}
           hint="Resolved vs total"
           icon={<BarChart3 className="h-5 w-5" aria-hidden="true" />}
           tone="success"
         />
         <StatCard
           label="Avg time to resolve"
-          value={metrics.data ? formatSeconds(metrics.data.avg_resolution_seconds) : "—"}
+          value={metrics.data ? formatSeconds(metrics.data.avg_resolution_seconds) : ""}
           hint="From report to resolution"
           icon={<Timer className="h-5 w-5" aria-hidden="true" />}
         />
         <StatCard
           label="SLA compliance"
-          value={metrics.data ? `${Math.round(metrics.data.sla_compliance_percent)}%` : "—"}
+          value={metrics.data ? `${Math.round(metrics.data.sla_compliance_percent)}%` : ""}
           hint="Within target duration"
           icon={<BarChart3 className="h-5 w-5" aria-hidden="true" />}
           tone={metrics.data && metrics.data.sla_compliance_percent >= 60 ? "success" : "danger"}

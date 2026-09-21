@@ -49,7 +49,7 @@ export function ReportTable({
               <td className="px-4 py-3">
                 <StatusBadge status={r.status} />
               </td>
-              {showWard && <td className="hidden px-4 py-3 md:table-cell">{r.ward ?? "—"}</td>}
+              {showWard && <td className="hidden px-4 py-3 md:table-cell">{r.ward ?? ""}</td>}
               <td className="hidden px-4 py-3 sm:table-cell">
                 <SlaBadge dueAt={r.sla_due_at} overdue={r.sla_overdue} />
               </td>

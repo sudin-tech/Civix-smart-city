@@ -16,7 +16,7 @@ logger = logging.getLogger("civicos.main")
 app = FastAPI(
     title="CivicOS API",
     description=(
-        "CivicOS — environmental incident-response and municipal operations platform.\n\n"
+        "CivicOS - environmental incident-response and municipal operations platform.\n\n"
         "Citizen → Report → Prioritize → Assign → Resolve → Verify → Measure.\n\n"
         "All report endpoints, the priority engine, team recommendation, status workflow "
         "and analytics are implemented against PostgreSQL."

@@ -24,7 +24,7 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center justify-center gap-2 py-14 text-center">
       {icon && <div className="mb-1 rounded-full bg-slate-100 p-3 text-slate-500">{icon}</div>}
-      <h3 className="font-display text-lg font-bold text-slate-900">{title}</h3>
+      <h3 className="mb-1 section-title">{title}</h3>
       {body && <p className="max-w-md text-sm text-slate-600">{body}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
@@ -43,7 +43,7 @@ export function ErrorState({
       <div className="mb-1 rounded-full bg-red-50 p-3 text-red-600">
         <AlertTriangle className="h-6 w-6" aria-hidden="true" />
       </div>
-      <h3 className="font-display text-lg font-bold text-slate-900">Something went wrong</h3>
+      <h3 className="mb-1 section-title">Something went wrong</h3>
       <p className="text-sm text-slate-600">{message}</p>
       {onRetry && (
         <button onClick={onRetry} className="btn-secondary mt-3">

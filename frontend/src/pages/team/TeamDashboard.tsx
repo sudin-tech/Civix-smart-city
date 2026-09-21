@@ -86,10 +86,10 @@ export function TeamDashboard() {
         <Card className="bg-brand-950 text-white">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="font-display text-lg font-bold">
+              <p className="font-sans text-base font-semibold leading-snug text-white">
                 {critical.length > 0
                   ? `${critical.length} critical task${critical.length === 1 ? "" : "s"} need attention`
-                  : "Good — no critical tasks right now"}
+                  : "Good, no critical tasks right now"}
               </p>
               <p className="text-sm text-brand-100/80">Priority-sorted task list is above. Tackle the top first.</p>
             </div>

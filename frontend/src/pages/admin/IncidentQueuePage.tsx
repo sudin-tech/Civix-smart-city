@@ -149,11 +149,11 @@ export function IncidentQueuePage() {
                   <td className="px-4 py-3">
                     <StatusBadge status={r.status} />
                   </td>
-                  <td className="hidden px-4 py-3 md:table-cell">{r.assigned_team_name ?? "—"}</td>
+                  <td className="hidden px-4 py-3 md:table-cell">{r.assigned_team_name ?? ""}</td>
                   <td className="hidden px-4 py-3 lg:table-cell">
                     <SlaBadge dueAt={r.sla_due_at} overdue={r.sla_overdue} />
                   </td>
-                  <td className="hidden px-4 py-3 xl:table-cell">{r.ward ?? "—"}</td>
+                  <td className="hidden px-4 py-3 xl:table-cell">{r.ward ?? ""}</td>
                 </tr>
               ))}
             </tbody>

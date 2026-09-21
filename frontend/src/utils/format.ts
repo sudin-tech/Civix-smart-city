@@ -4,27 +4,27 @@ import relativeTime from "dayjs/plugin/relativeTime";
 dayjs.extend(relativeTime);
 
 export function formatDate(value: string | null | undefined): string {
-  if (!value) return "—";
+  if (!value) return "";
   return dayjs(value).format("MMM D, YYYY");
 }
 
 export function formatTime(value: string | null | undefined): string {
-  if (!value) return "—";
+  if (!value) return "";
   return dayjs(value).format("h:mm A");
 }
 
 export function formatDateTime(value: string | null | undefined): string {
-  if (!value) return "—";
+  if (!value) return "";
   return dayjs(value).format("MMM D, YYYY h:mm A");
 }
 
 export function fromNow(value: string | null | undefined): string {
-  if (!value) return "—";
+  if (!value) return "";
   return dayjs(value).fromNow();
 }
 
 export function formatSeconds(totalSeconds: number): string {
-  if (!totalSeconds || totalSeconds <= 0) return "—";
+  if (!totalSeconds || totalSeconds <= 0) return "";
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.round((totalSeconds % 3600) / 60);
   if (hours >= 48) {

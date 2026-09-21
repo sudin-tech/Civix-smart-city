@@ -48,7 +48,7 @@ export function LoginPage() {
           </Link>
         </div>
         <div className="card p-8 modal-panel">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900">Sign in to Civix</h1>
+          <h1 className="page-title">Sign in to Civix</h1>
           <p className="mt-1 text-sm text-slate-600">Access your role's operations console.</p>
 
           <form onSubmit={submit} className="mt-6 space-y-4">

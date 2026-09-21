@@ -461,7 +461,7 @@ async def assign_team(
                     old_status=previous,
                     new_status=ReportStatus.ASSIGNED.value,
                     changed_by=admin.id,
-                    note=f"Grouped duplicate — assigned with report #{report.id}.",
+                    note=f"Grouped duplicate - assigned with report #{report.id}.",
                     created_at=datetime.now(timezone.utc),
                 )
             )

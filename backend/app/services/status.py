@@ -213,7 +213,7 @@ async def _side_effect_notifications(db, report: Report, new_status: str, old_st
                         reporter.email,
                         f"Your reported issue #{report.id} has been resolved",
                         (
-                            f"Good news — the issue you reported (#{report.id}) has been "
+                            f"Good news: the issue you reported (#{report.id}) has been "
                             "resolved by the assigned team.\n\n"
                             f"Please verify the fix in the app: "
                             f"{settings.FRONTEND_ORIGIN}/citizen/reports/{report.id}"
@@ -275,7 +275,7 @@ async def _mirror_terminal_to_group(
             old_status=previous,
             new_status=new_status,
             changed_by=user.id,
-            note=note or f"Grouped duplicate — closed with report #{report.id}.",
+            note=note or f"Grouped duplicate - closed with report #{report.id}.",
             created_at=now,
         ))
         db.add(sibling)
@@ -297,7 +297,7 @@ async def _mirror_terminal_to_group(
                     reporter.email,
                     f"Your reported issue #{sibling.id} has been resolved",
                     (
-                        f"Good news — the issue you reported (#{sibling.id}) has been "
+                        f"Good news: the issue you reported (#{sibling.id}) has been "
                         "resolved by the assigned team.\n\n"
                         f"Please verify the fix in the app: "
                         f"{settings.FRONTEND_ORIGIN}/citizen/reports/{sibling.id}"

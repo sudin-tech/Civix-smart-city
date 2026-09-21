@@ -21,7 +21,7 @@ logger = logging.getLogger("civicos.email")
 def _send_sync(to_email: str, subject: str, body: str) -> bool:
     if not settings.EMAIL_ENABLED:
         logger.info(
-            "Email disabled — would send to <%s>: %s | %s", to_email, subject, body
+            "Email disabled - would send to <%s>: %s | %s", to_email, subject, body
         )
         return False
 

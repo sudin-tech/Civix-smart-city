@@ -107,7 +107,7 @@ export function AssignModal({
             rows={2}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="e.g. Priority — damp waste, access via north gate."
+            placeholder="e.g. Priority: damp waste, access via north gate."
           />
         </div>
 

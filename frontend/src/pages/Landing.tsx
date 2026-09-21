@@ -63,12 +63,12 @@ export function LandingPage() {
         {/* Hero */}
         <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 py-16 lg:grid-cols-2 lg:px-8 lg:py-24">
           <div className="hero-enter">
-            <h1 className="font-display text-5xl font-bold leading-[1.04] tracking-tight text-slate-900 sm:text-6xl">
+            <h1 className="font-display text-5xl font-bold leading-[1.04] tracking-tight text-slate-900 text-balance sm:text-6xl">
               From environmental problem to{" "}
-              <span className="text-brand-700">measurable action.</span>
+              <span className="italic text-brand-700">measurable action.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
-              Civix connects citizens, municipal operators and field teams in one response loop —
+              Civix connects citizens, municipal operators and field teams in one response loop:
               every report scored, assigned, resolved, verified and measured.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
@@ -85,13 +85,12 @@ export function LandingPage() {
           <div className="relative hero-enter" style={{ animationDelay: "140ms" }}>
             <div className="overflow-hidden rounded-2xl bg-white p-3 shadow-lift">
               <div className="flex items-center justify-between gap-2 px-2 pb-2">
-                <p className="text-sm font-bold text-slate-800">Live incidents — near you</p>
+                <p className="text-sm font-bold text-slate-800">Live incidents near you</p>
                 <div className="flex shrink-0 items-center gap-2">
                   <span className="badge bg-red-50 text-red-700">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" aria-hidden="true" />
                     Live feed
                   </span>
-                  <span className="badge bg-brand-800 text-white">6-step loop</span>
                 </div>
               </div>
               <ReportMap
@@ -108,7 +107,7 @@ export function LandingPage() {
         {/* The loop */}
         <section id="loop" className="scroll-mt-16 border-y border-slate-200 bg-white">
           <div className="mx-auto max-w-6xl px-4 py-16 lg:px-8 lg:py-20">
-            <h2 className="max-w-2xl font-display text-3xl font-bold tracking-tight text-slate-900 lg:text-4xl">
+            <h2 className="max-w-2xl font-display text-3xl font-bold leading-[1.15] tracking-tight text-slate-900 text-balance lg:text-4xl">
               Every incident moves through one disciplined pipeline.
             </h2>
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -123,7 +122,7 @@ export function LandingPage() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-700 text-white">
                     <step.icon className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <h3 className="mt-4 font-display text-lg font-bold text-slate-900">{step.title}</h3>
+                  <h3 className="mt-4 section-title">{step.title}</h3>
                   <p className="mt-1 text-sm leading-relaxed text-slate-600">{step.text}</p>
                 </div>
               ))}
@@ -133,7 +132,7 @@ export function LandingPage() {
 
         {/* Categories */}
         <section id="categories" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-16 lg:px-8 lg:py-20">
-          <h2 className="max-w-2xl font-display text-3xl font-bold tracking-tight text-slate-900 lg:text-4xl">
+          <h2 className="max-w-2xl font-display text-3xl font-bold leading-[1.15] tracking-tight text-slate-900 text-balance lg:text-4xl">
             Built for the environmental problems of a city.
           </h2>
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -151,7 +150,7 @@ export function LandingPage() {
         {/* Personas */}
         <section id="roles" className="scroll-mt-16 bg-brand-950">
           <div className="mx-auto max-w-6xl px-4 py-16 lg:px-8 lg:py-20">
-            <h2 className="max-w-2xl font-display text-3xl font-bold tracking-tight text-white lg:text-4xl">
+            <h2 className="max-w-2xl font-display text-3xl font-bold leading-[1.15] tracking-tight text-white text-balance lg:text-4xl">
               Three roles, one shared picture of the city.
             </h2>
             <div className="mt-10 grid gap-5 lg:grid-cols-3">
@@ -169,14 +168,14 @@ export function LandingPage() {
                 {
                   icon: Wrench,
                   title: "Field teams",
-                  text: "A focused task list per team — accept, act, upload after-evidence and close the case.",
+                  text: "A focused task list per team: accept, act, upload after-evidence and close the case.",
                 },
               ].map((p) => (
                 <div key={p.title} className="rounded-2xl border border-white/10 bg-white/5 p-6">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-500/20 text-brand-200">
                     <p.icon className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <h3 className="mt-4 font-display text-xl font-bold text-white">{p.title}</h3>
+                  <h3 className="mt-4 font-sans text-lg font-semibold leading-snug text-white">{p.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-brand-100/80">{p.text}</p>
                 </div>
               ))}
@@ -191,7 +190,7 @@ export function LandingPage() {
             <div>
               <HeaderLogo />
               <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-600">
-                One municipal response loop for environmental problems — reported, prioritised,
+                One municipal response loop for environmental problems: reported, prioritised,
                 assigned, resolved, verified and measured in the open.
               </p>
             </div>

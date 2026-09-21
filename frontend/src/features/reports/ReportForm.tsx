@@ -8,9 +8,49 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { categoryGuess } from "@/utils/categories";
 import { useAuth } from "@/app/auth";
-import { ShieldAlert } from "lucide-react";
+import { Check, ShieldAlert } from "lucide-react";
 
 type PendingFiles = { kind: string; file: File }[];
+
+const chipBase =
+  "inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition-all duration-150 active:scale-[0.97]";
+const chipIdle = "border-slate-300 bg-white text-slate-700 hover:border-brand-600 hover:bg-brand-50/60";
+const chipOn = "border-brand-700 bg-brand-700 text-white shadow-sm";
+
+function Eyebrow({ children }: { children: string }) {
+  return <p className="overline">{children}</p>;
+}
+
+function QuestionLabel({ text, required }: { text: string; required?: boolean }) {
+  return (
+    <p className="text-sm font-medium text-slate-800">
+      {text}
+      {required && (
+        <span className="text-brand-600" aria-hidden="true">
+          {" "}
+          *
+        </span>
+      )}
+    </p>
+  );
+}
+
+function OptionChip({
+  label,
+  active,
+  onPick,
+}: {
+  label: string;
+  active: boolean;
+  onPick: () => void;
+}) {
+  return (
+    <button type="button" aria-pressed={active} onClick={onPick} className={`${chipBase} ${active ? chipOn : chipIdle}`}>
+      {active && <Check className="check-pop h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+      {label}
+    </button>
+  );
+}
 
 export function ReportForm() {
   const { user } = useAuth();
@@ -32,6 +72,14 @@ export function ReportForm() {
   const [error, setError] = useState<string | null>(null);
 
   const cat = categories.data?.find((c) => c.code === category);
+
+  const [primaryQuestion, ...restQuestions] = cat?.questions ?? [];
+  const yesNoQuestions = restQuestions.filter((q) => q.type === "yes_no");
+  const scaleQuestions = restQuestions.filter((q) => q.type === "select" || q.type === "radio");
+  const textQuestions = restQuestions.filter((q) => q.type === "text");
+  const answeredCount = cat
+    ? cat.questions.filter((q) => (answers[q.key] ?? "").trim() !== "").length
+    : 0;
 
   function addPending(file: File, kind: string) {
     setPendingPhotos((prev) => [...prev, { kind, file }]);
@@ -123,7 +171,7 @@ export function ReportForm() {
       <Card>
         <CardHeader
           title="What's the problem?"
-          subtitle="Choose the closest match — we'll ask a few quick questions tailored to it."
+          subtitle="Choose the closest match. We'll ask a few quick questions tailored to it."
         />
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {categories.data?.map((c) => {
@@ -165,54 +213,134 @@ export function ReportForm() {
           <Card>
             <CardHeader
               title={categoryGuess(cat.code)}
-              subtitle={cat.description || "Tell us what's happening."}
-            />
-            <div className="space-y-4">
-              {cat.questions.map((q) => (
-                <div key={q.key}>
-                  <span className="label">
-                    {q.label}
-                    {q.required && <span className="text-red-600" aria-hidden="true"> *</span>}
+              subtitle="Answer what applies. These details set the priority score, SLA and suggested team."
+              action={
+                <div className="flex flex-col items-end gap-1">
+                  <span className="text-xs font-semibold tabular-nums text-slate-500">
+                    {answeredCount}/{cat.questions.length} answered
                   </span>
-                  {q.type === "text" ? (
-                    <textarea
-                      className="input"
-                      rows={2}
-                      value={answers[q.key] ?? ""}
-                      onChange={(e) => setAnswers((a) => ({ ...a, [q.key]: e.target.value }))}
-                      aria-label={q.label}
+                  <div className="h-1 w-24 overflow-hidden rounded-full bg-slate-200">
+                    <div
+                      className="h-full rounded-full bg-brand-600 transition-all duration-300"
+                      style={{
+                        width: `${cat.questions.length ? (answeredCount / cat.questions.length) * 100 : 0}%`,
+                      }}
                     />
-                  ) : (
-                    <div className="flex flex-wrap gap-2">
-                      {q.options.map((opt) => {
-                        const active = answers[q.key] === opt;
-                        return (
-                          <button
-                            type="button"
-                            key={opt}
-                            aria-pressed={active}
-                            onClick={() => setAnswers((a) => ({ ...a, [q.key]: opt }))}
-                            className={`rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors ${
-                              active
-                                ? "border-brand-700 bg-brand-700 text-white"
-                                : "border-slate-300 bg-white text-slate-700 hover:border-brand-400"
-                            }`}
-                          >
-                            {opt}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
+                  </div>
                 </div>
-              ))}
+              }
+            />
+
+            <div key={cat.code} className="stagger space-y-6">
+              {primaryQuestion && (
+                <div>
+                  <Eyebrow>First, the essentials</Eyebrow>
+                  <div className="mt-2.5">
+                    <QuestionLabel text={primaryQuestion.label} required={primaryQuestion.required} />
+                    {primaryQuestion.type === "text" ? (
+                      <textarea
+                        className="input mt-2"
+                        rows={2}
+                        value={answers[primaryQuestion.key] ?? ""}
+                        onChange={(e) => setAnswers((a) => ({ ...a, [primaryQuestion.key]: e.target.value }))}
+                        aria-label={primaryQuestion.label}
+                      />
+                    ) : (
+                      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                        {primaryQuestion.options.map((opt) => (
+                          <OptionChip
+                            key={opt}
+                            label={opt}
+                            active={answers[primaryQuestion.key] === opt}
+                            onPick={() => setAnswers((a) => ({ ...a, [primaryQuestion.key]: opt }))}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {yesNoQuestions.length > 0 && (
+                <div>
+                  <Eyebrow>Quick impact checks</Eyebrow>
+                  <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                    {yesNoQuestions.map((q) => {
+                      const answered = (answers[q.key] ?? "").trim() !== "";
+                      return (
+                        <div
+                          key={q.key}
+                          className={`rounded-xl border p-3 transition-colors ${
+                            answered ? "border-brand-200 bg-brand-50/40" : "border-slate-200 bg-white"
+                          }`}
+                        >
+                          <QuestionLabel text={q.label} required={q.required} />
+                          <div className="mt-2.5 grid grid-cols-2 gap-1.5">
+                            {q.options.map((opt) => (
+                              <OptionChip
+                                key={opt}
+                                label={opt}
+                                active={answers[q.key] === opt}
+                                onPick={() => setAnswers((a) => ({ ...a, [q.key]: opt }))}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {scaleQuestions.length > 0 && (
+                <div>
+                  <Eyebrow>Scale &amp; timing</Eyebrow>
+                  <div className="mt-2.5 space-y-4">
+                    {scaleQuestions.map((q) => (
+                      <div key={q.key}>
+                        <QuestionLabel text={q.label} required={q.required} />
+                        <div className="mt-2 grid grid-cols-2 gap-2">
+                          {q.options.map((opt) => (
+                            <OptionChip
+                              key={opt}
+                              label={opt}
+                              active={answers[q.key] === opt}
+                              onPick={() => setAnswers((a) => ({ ...a, [q.key]: opt }))}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {textQuestions.length > 0 && (
+                <div>
+                  <Eyebrow>Anything else?</Eyebrow>
+                  <div className="mt-2.5 space-y-4">
+                    {textQuestions.map((q) => (
+                      <div key={q.key}>
+                        <QuestionLabel text={q.label} required={q.required} />
+                        <textarea
+                          className="input mt-2"
+                          rows={2}
+                          value={answers[q.key] ?? ""}
+                          onChange={(e) => setAnswers((a) => ({ ...a, [q.key]: e.target.value }))}
+                          aria-label={q.label}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </Card>
 
           <Card>
             <CardHeader
               title="Describe the problem"
-              subtitle="Be specific — notes like smells, timing, and access help field teams."
+              subtitle="Be specific. Notes like smells, timing, and access help field teams."
             />
             <div className="space-y-4">
               <div>
@@ -284,7 +412,7 @@ export function ReportForm() {
                   />
                   {autoWard && (
                     <p className="mt-1 text-xs text-brand-700">
-                      Auto-filled from the {point ? "pinned location" : "map"} — adjust if needed.
+                      Auto-filled from the {point ? "pinned location" : "map"}. Adjust if needed.
                     </p>
                   )}
                 </div>
@@ -307,7 +435,7 @@ export function ReportForm() {
             />
             {pendingPhotos.length > 0 && (
               <p className="mt-3 text-xs font-semibold text-brand-700">
-                {pendingPhotos.length} photo{pendingPhotos.length === 1 ? "" : "s"} attached — uploads after report
+                {pendingPhotos.length} photo{pendingPhotos.length === 1 ? "" : "s"} attached. Uploads after report
                 creation.
               </p>
             )}

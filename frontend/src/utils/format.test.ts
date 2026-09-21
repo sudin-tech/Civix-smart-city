@@ -15,8 +15,8 @@ import { roleName } from "@/utils/roles";
 
 describe("format helpers", () => {
   it("handles nullish dates", () => {
-    expect(formatDate(null)).toBe("—");
-    expect(formatDate(undefined)).toBe("—");
+    expect(formatDate(null)).toBe("");
+    expect(formatDate(undefined)).toBe("");
   });
 
   it("formats a timestamp", () => {
@@ -24,8 +24,8 @@ describe("format helpers", () => {
   });
 
   it("formats seconds into human durations", () => {
-    expect(formatSeconds(0)).toBe("—");
-    expect(formatSeconds(-5)).toBe("—");
+    expect(formatSeconds(0)).toBe("");
+    expect(formatSeconds(-5)).toBe("");
     expect(formatSeconds(7200)).toBe("2h 0m");
     expect(formatSeconds(900)).toBe("15m");
     expect(formatSeconds(181440)).toBe("2.1 days");

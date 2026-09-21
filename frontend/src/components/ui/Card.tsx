@@ -23,7 +23,7 @@ export function CardHeader({
   return (
     <div className="mb-4 flex items-start justify-between gap-3">
       <div>
-        <h3 className="font-display text-lg font-bold text-slate-900">{title}</h3>
+        <h3 className="section-title">{title}</h3>
         {subtitle && <p className="mt-0.5 text-sm text-slate-600">{subtitle}</p>}
       </div>
       {action}
@@ -57,7 +57,7 @@ export function StatCard({
       {icon && <div className={`shrink-0 rounded-lg p-2.5 ${tones[tone]}`}>{icon}</div>}
       <div className="min-w-0">
         <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
-        <p className="mt-0.5 truncate font-display text-3xl font-bold tabular-nums leading-none text-slate-900">
+        <p className="mt-0.5 truncate font-display text-[2rem] font-bold leading-none tracking-tight tabular-nums text-slate-900">
           {isNumeric ? animatedValue : value}
         </p>
         {hint && <p className="mt-1.5 text-xs text-slate-500">{hint}</p>}

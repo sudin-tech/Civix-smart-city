@@ -88,7 +88,7 @@ export function ReportActions({ report, user }: { report: ReportDetail; user: Us
             {report.status === "IN_PROGRESS" && (
               <Button variant="success" className="w-full" onClick={() => setAction("RESOLVED")}>
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                Mark resolved — request verification
+                Mark resolved · request verification
               </Button>
             )}
           </div>
@@ -98,7 +98,7 @@ export function ReportActions({ report, user }: { report: ReportDetail; user: Us
       {user.role === "CITIZEN" && report.status === "RESOLVED" && report.verification_status === "PENDING" && (
         <Section title="Your confirmation needed">
           <p className="mb-3 text-sm text-slate-600">
-            The team says this is fixed. Confirm it's resolved to close the loop — or dispute it and we'll follow up.
+            The team says this is fixed. Confirm it's resolved to close the loop, or dispute it and we'll follow up.
           </p>
           <Button className="w-full" onClick={() => setVerifyOpen(true)}>
             <BadgeCheck className="h-4 w-4" aria-hidden="true" />
@@ -122,7 +122,7 @@ export function ReportActions({ report, user }: { report: ReportDetail; user: Us
       )}
 
       {user.role === "CITIZEN" && report.verification_status === "DISPUTED" && (
-        <Section title="Disputed — under review">
+        <Section title="Disputed · under review">
           <p className="text-sm text-slate-600">A municipal operator will review this report and follow up.</p>
         </Section>
       )}

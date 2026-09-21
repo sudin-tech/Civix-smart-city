@@ -37,7 +37,7 @@ export function RegisterPage() {
           </Link>
         </div>
         <div className="card p-8">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900">Create a citizen account</h1>
+          <h1 className="page-title">Create a citizen account</h1>
           <p className="mt-1 text-sm text-slate-600">
             Report environmental problems near you and track them to resolution.
           </p>

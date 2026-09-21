@@ -43,20 +43,20 @@ export function AdminDashboard() {
       </div>
 
       <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Open reports" value={m?.open_reports ?? "—"} hint={`${m?.total_reports ?? "—"} total`} icon={<ClipboardList className="h-5 w-5" aria-hidden="true" />} tone="warn" />
-        <StatCard label="Critical" value={m?.critical_reports ?? "—"} hint="Require immediate action" icon={<AlertTriangle className="h-5 w-5" aria-hidden="true" />} tone="danger" />
-        <StatCard label="SLA compliance" value={m ? `${Math.round(m.sla_compliance_percent)}%` : "—"} hint={`${m?.sla_compliance_percent ?? 0}% overall`} icon={<Gauge className="h-5 w-5" aria-hidden="true" />} tone="success" />
-        <StatCard label="Verified closed" value={m?.verified_reports ?? "—"} hint="Confirmed by citizens" icon={<CheckCircle2 className="h-5 w-5" aria-hidden="true" />} />
+        <StatCard label="Open reports" value={m?.open_reports ?? ""} hint={`${m?.total_reports ?? ""} total`} icon={<ClipboardList className="h-5 w-5" aria-hidden="true" />} tone="warn" />
+        <StatCard label="Critical" value={m?.critical_reports ?? ""} hint="Require immediate action" icon={<AlertTriangle className="h-5 w-5" aria-hidden="true" />} tone="danger" />
+        <StatCard label="SLA compliance" value={m ? `${Math.round(m.sla_compliance_percent)}%` : ""} hint={`${m?.sla_compliance_percent ?? 0}% overall`} icon={<Gauge className="h-5 w-5" aria-hidden="true" />} tone="success" />
+        <StatCard label="Verified closed" value={m?.verified_reports ?? ""} hint="Confirmed by citizens" icon={<CheckCircle2 className="h-5 w-5" aria-hidden="true" />} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <StatCard
           label="Avg response"
-          value={m ? formatSeconds(m.avg_response_seconds) : "—"}
+          value={m ? formatSeconds(m.avg_response_seconds) : ""}
           hint="To assignment"
           icon={<TrendingUp className="h-5 w-5" aria-hidden="true" />}
         />
-        <StatCard label="Resolved today" value={m?.resolved_today ?? "—"} hint="Reports resolved ≥ 1 day" icon={<TrendingUp className="h-5 w-5" aria-hidden="true" />} />
+        <StatCard label="Resolved today" value={m?.resolved_today ?? ""} hint="Reports resolved ≥ 1 day" icon={<TrendingUp className="h-5 w-5" aria-hidden="true" />} />
       </div>
 
       <EnvironmentalLeaves />
@@ -65,7 +65,7 @@ export function AdminDashboard() {
         <Card className="overflow-hidden p-0">
           <div className="flex items-center justify-between px-5 py-4">
             <div>
-              <h2 className="font-display text-lg font-bold text-slate-900">Recent incidents</h2>
+              <h2 className="section-title">Recent incidents</h2>
               <p className="text-sm text-slate-600">Latest reports across the city.</p>
             </div>
             <Link to="/admin/reports" className="text-sm font-bold text-brand-700 hover:text-brand-800">
@@ -92,7 +92,7 @@ export function AdminDashboard() {
                         {r.priority_level} priority · {r.priority_score}/100
                       </p>
                     </div>
-                    <span className="badge bg-slate-100 text-slate-700">{r.ward ?? "—"}</span>
+                    <span className="badge bg-slate-100 text-slate-700">{r.ward ?? ""}</span>
                   </Link>
                 </li>
               ))}
@@ -103,7 +103,7 @@ export function AdminDashboard() {
         <Card className="overflow-hidden p-0">
           <div className="flex items-center justify-between px-5 py-4">
             <div>
-              <h2 className="font-display text-lg font-bold text-slate-900">Field map</h2>
+              <h2 className="section-title">Field map</h2>
               <p className="text-sm text-slate-600">Click a pin to open the incident.</p>
             </div>
             <Link to="/admin/map" className="text-sm font-bold text-brand-700 hover:text-brand-800">

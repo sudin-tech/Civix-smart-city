@@ -113,7 +113,7 @@ export function LocationPicker({
           {value.longitude.toFixed(5)}
         </p>
       ) : (
-        <p className="mt-2 text-xs text-slate-500">Required — drop a pin on the map or use your location.</p>
+        <p className="mt-2 text-xs text-slate-500">Required: drop a pin on the map or use your location.</p>
       )}
     </div>
   );

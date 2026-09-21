@@ -13,16 +13,16 @@ export function ReportFacts({ report }: { report: ReportDetail }) {
   const facts: Record<string, React.ReactNode> = {
     "Report ID": <span className="font-mono">#{report.id}</span>,
     Category: categoryGuess(report.category),
-    Subcategory: report.subcategory ?? "—",
+    Subcategory: report.subcategory ?? "",
     Reported: fromNow(report.created_at),
     "Updated": fromNow(report.updated_at),
-    Ward: report.ward ?? "—",
-    Address: report.address ?? "—",
+    Ward: report.ward ?? "",
+    Address: report.address ?? "",
     Coordinates: report.latitude && report.longitude
       ? `${report.latitude.toFixed(5)}, ${report.longitude.toFixed(5)}`
-      : "—",
+      : "",
     "Assigned to": report.assigned_team_name ?? "Unassigned",
-    Severity: report.severity ?? "—",
+    Severity: report.severity ?? "",
   };
 
   return (
